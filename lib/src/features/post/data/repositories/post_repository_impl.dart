@@ -5,6 +5,7 @@ import 'package:loop/src/core/network/error/dio_error_handler.dart';
 import 'package:loop/src/core/network/error/failures.dart';
 import 'package:loop/src/features/post/data/data_sources/local/post_local_data_source.dart';
 import 'package:loop/src/features/post/data/data_sources/remote/post_api.dart';
+import 'package:loop/src/features/post/domain/models/post_audio_upload_model.dart';
 import 'package:loop/src/features/post/domain/models/post_detail_model.dart';
 import 'package:loop/src/features/post/domain/models/post_list_model.dart';
 import 'package:loop/src/features/post/domain/models/post_request_model.dart';
@@ -290,6 +291,56 @@ class PostRepositoryImpl implements AbstractPostRepository {
       return const Right(null);
     } catch (_) {
       return const Left(CacheFailure('저장된 게시글을 삭제하지 못했습니다.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PostAudioUploadModel>> uploadPostAudio({
+    required String filePath,
+  }) async {
+    // 이전 로그인 세션에서 만들어진 Repository라면 실행하지 않는다.
+    if (_session != _localDataSource.session) {
+      return const Left(CancelTokenFailure('로그인 상태가 변경되었습니다.', null));
+    }
+
+    try {
+      // 1. 녹음 파일 업로드
+      final response = await _postApi.uploadPostAudio(filePath: filePath);
+
+      // 2. 업로드 중 로그아웃·계정 전환이 발생했다면 결과를 사용하지 않는다.
+      if (_session != _localDataSource.session) {
+        return const Left(CancelTokenFailure('로그인 상태가 변경되었습니다.', null));
+      }
+
+      final data = response.data;
+
+      if (data == null) {
+        return Left(ServerFailure('음성 업로드 응답이 없습니다.', response.statusCode));
+      }
+
+      // 3. 서버 JSON을 앱 모델로 변환
+      return Right(PostAudioUploadModel.fromJson(data));
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel) {
+        return const Left(CancelTokenFailure('음성 업로드가 취소되었습니다.', null));
+      }
+
+      if (error.type == DioExceptionType.connectionError ||
+          error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.sendTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
+        return const Left(NetworkFailure('음성 업로드 중 네트워크 연결을 확인하지 못했습니다.'));
+      }
+
+      return Left(
+        ServerFailure(
+          extractDioErrorMessage(error),
+          error.response?.statusCode,
+        ),
+      );
+    } catch (_) {
+      // 파일 접근·응답 변환 등의 예외 내용을 그대로 노출하지 않는다.
+      return const Left(ServerFailure('음성 파일 업로드 또는 응답 처리에 실패했습니다.', null));
     }
   }
 }

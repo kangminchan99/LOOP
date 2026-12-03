@@ -13,6 +13,7 @@ import 'package:loop/src/features/post/data/repositories/post_repository_impl.da
 import 'package:loop/src/features/post/domain/models/post_list_model.dart';
 import 'package:loop/src/features/post/domain/repositories/abstract_post_repository.dart';
 import 'package:loop/src/features/post/domain/usecases/search_posts_usecase.dart';
+import 'package:loop/src/features/post/domain/usecases/upload_post_audio_usecase.dart';
 import 'package:loop/src/features/post/presentation/providers/create_post/create_post_state.dart';
 import 'package:loop/src/features/post/presentation/providers/create_post/create_post_state_notifier.dart';
 import 'package:loop/src/features/post/presentation/providers/post_detail/post_detail_notifier.dart';
@@ -56,12 +57,23 @@ final createPostRepositoryProvider = Provider<AbstractPostRepository>((ref) {
   );
 });
 
+final uploadPostAudioUseCaseProvider = Provider<UploadPostAudioUseCase>((ref) {
+  final repository = ref.watch(createPostRepositoryProvider);
+
+  return UploadPostAudioUseCase(repository);
+});
+
 final createPostProvider =
     StateNotifierProvider<CreatePostStateNotifier, CreatePostState>((ref) {
       final repository = ref.watch(createPostRepositoryProvider);
       final analyticsService = ref.watch(analyticsServiceProvider);
+      final uploadPostAudioUseCase = ref.watch(uploadPostAudioUseCaseProvider);
 
-      return CreatePostStateNotifier(repository, analyticsService);
+      return CreatePostStateNotifier(
+        repository,
+        analyticsService,
+        uploadPostAudioUseCase,
+      );
     });
 
 final postListProvider =

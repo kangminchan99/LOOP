@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:loop/src/core/network/interceptors/logger_interceptor.dart';
-import 'package:loop/src/core/utils/log/app_logger.dart';
 import 'package:loop/src/core/utils/constant/network_constant.dart';
+import 'package:loop/src/core/utils/log/app_logger.dart';
 
 class DioNetwork {
   static late Dio appAPI;
@@ -45,28 +45,56 @@ class DioNetwork {
       },
 
       onError: (error, handler) async {
-        // 401이고 /auth/refresh 요청 자체가 아닌 경우에만 갱신 시도
         final isUnauthorized = error.response?.statusCode == 401;
         final isRefreshRequest = error.requestOptions.path == '/auth/refresh';
 
-        if (isUnauthorized && !isRefreshRequest) {
-          try {
-            final newToken = await _tryRefreshToken();
-            if (newToken != null) {
-              // 새 토큰으로 원래 요청 재시도
-              final opts = error.requestOptions;
-              opts.headers['Authorization'] = 'Bearer $newToken';
-              final response = await appAPI.fetch(opts);
-              return handler.resolve(response);
-            }
-          } catch (_) {
-            // RefreshToken까지 만료 → 저장된 토큰 전부 삭제
-            // AuthCubit의 getMe() 최종 실패 시 로그아웃 처리까지 연결됨
+        if (!isUnauthorized || isRefreshRequest) {
+          return handler.next(error);
+        }
+
+        // 1. Access Token 갱신
+        String? newToken;
+
+        try {
+          newToken = await _tryRefreshToken();
+        } on DioException catch (refreshError) {
+          // 서버가 갱신 자격증명을 거절한 경우에만 토큰 삭제
+          if (refreshError.response?.statusCode == 401) {
             await _secureStorage.delete(key: kAccessTokenKey);
             await _secureStorage.delete(key: kRefreshTokenKey);
           }
+
+          return handler.next(error);
+        } catch (_) {
+          return handler.next(error);
         }
-        return handler.next(error);
+
+        if (newToken == null) {
+          return handler.next(error);
+        }
+
+        // 2. 새 토큰으로 원래 요청을 한 번 재전송
+        try {
+          final options = error.requestOptions;
+          final data = options.data;
+
+          // 소비된 파일 스트림을 다시 사용할 수 있도록 복제
+          if (data is FormData) {
+            options.data = data.clone();
+          }
+
+          options.headers['Authorization'] = 'Bearer $newToken';
+
+          // 인증 갱신 인터셉터가 없는 클라이언트 사용
+          final response = await retryAPI.fetch<dynamic>(options);
+
+          return handler.resolve(response);
+        } on DioException catch (retryError) {
+          // 업로드·통신 실패만으로 로그인 토큰을 삭제하지 않는다.
+          return handler.next(retryError);
+        } catch (_) {
+          return handler.next(error);
+        }
       },
 
       onResponse: (response, handler) => handler.next(response),

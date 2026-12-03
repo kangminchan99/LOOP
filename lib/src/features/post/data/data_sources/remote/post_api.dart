@@ -53,4 +53,29 @@ class PostApi {
       },
     );
   }
+
+  Future<Response<Map<String, dynamic>>> uploadPostAudio({
+    required String filePath,
+    CancelToken? cancelToken,
+  }) async {
+    // 호출할 때마다 새로운 업로드 데이터를 만든다.
+    final formData = FormData.fromMap({
+      // 서버의 FileInterceptor('audio')와 이름을 맞춘다.
+      'audio': await MultipartFile.fromFile(
+        filePath,
+        filename: 'recording.m4a',
+        contentType: DioMediaType('audio', 'mp4'),
+      ),
+    });
+
+    return _dio.post<Map<String, dynamic>>(
+      '/upload/post-audio',
+      data: formData,
+      cancelToken: cancelToken,
+      options: Options(
+        sendTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+    );
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:loop/src/core/network/error/failures.dart';
+import 'package:loop/src/features/post/domain/models/post_audio_upload_model.dart';
 import 'package:loop/src/features/post/domain/models/post_detail_model.dart';
 import 'package:loop/src/features/post/domain/models/post_list_model.dart';
 import 'package:loop/src/features/post/domain/models/post_request_model.dart';
@@ -34,4 +35,9 @@ abstract class AbstractPostRepository {
 
   // 로그아웃·계정 변경 시 캐시 삭제.
   Future<Either<Failure, void>> clearPostsCache();
+
+  // 녹음 파일을 업로드하고 게시글 연결에 필요한 첨부 정보를 반환한다.
+  Future<Either<Failure, PostAudioUploadModel>> uploadPostAudio({
+    required String filePath,
+  });
 }
