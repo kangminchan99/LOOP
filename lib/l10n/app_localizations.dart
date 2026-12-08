@@ -344,6 +344,30 @@ abstract class AppLocalizations {
   /// **'기기에만 저장됐어요. 아직 게시글에는 첨부되지 않아요.'**
   String get postAudioLocalOnly;
 
+  /// No description provided for @postAudioAttachOnSubmit.
+  ///
+  /// In ko, this message translates to:
+  /// **'게시글을 등록하면 이 녹음이 함께 첨부돼요.'**
+  String get postAudioAttachOnSubmit;
+
+  /// No description provided for @postSubmit.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록'**
+  String get postSubmit;
+
+  /// No description provided for @postSubmitting.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록 중…'**
+  String get postSubmitting;
+
+  /// No description provided for @postAudioRetryPending.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록 결과를 확인하지 못했어요. 내용과 음성을 유지한 채 다시 시도해 주세요.'**
+  String get postAudioRetryPending;
+
   /// No description provided for @postAudioDelete.
   ///
   /// In ko, this message translates to:

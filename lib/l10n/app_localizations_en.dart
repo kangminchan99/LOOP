@@ -140,6 +140,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved on this device only. Not attached to the post yet.';
 
   @override
+  String get postAudioAttachOnSubmit =>
+      'This recording will be attached when you publish the post.';
+
+  @override
+  String get postSubmit => 'Post';
+
+  @override
+  String get postSubmitting => 'Posting…';
+
+  @override
+  String get postAudioRetryPending =>
+      'Couldn\'t confirm the result. Keep the same content and recording, then retry.';
+
+  @override
   String get postAudioDelete => 'Delete recording';
 
   @override

@@ -12,7 +12,6 @@ class PostDetailNotifier extends StateNotifier<PostDetailState> {
     : super(const PostDetailState.initial()) {
     load();
   }
-
   Future<void> load() async {
     // 재시도 연타와 삭제 중 조회를 방지.
     if (!mounted || state is PostDetailLoading || state is PostDetailDeleting) {

@@ -78,4 +78,15 @@ class PostApi {
       ),
     );
   }
+
+  Future<Response<Map<String, dynamic>>> getPostAudioPlayback(
+    int postId, {
+    CancelToken? cancelToken,
+  }) {
+    return _dio.get<Map<String, dynamic>>(
+      '/posts/$postId/audio/playback',
+      cancelToken: cancelToken,
+      options: Options(extra: {'sensitiveResponse': true}),
+    );
+  }
 }

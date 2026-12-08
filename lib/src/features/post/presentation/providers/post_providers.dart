@@ -12,6 +12,7 @@ import 'package:loop/src/features/post/data/data_sources/remote/post_api.dart';
 import 'package:loop/src/features/post/data/repositories/post_repository_impl.dart';
 import 'package:loop/src/features/post/domain/models/post_list_model.dart';
 import 'package:loop/src/features/post/domain/repositories/abstract_post_repository.dart';
+import 'package:loop/src/features/post/domain/usecases/get_post_audio_playback_usecase.dart';
 import 'package:loop/src/features/post/domain/usecases/search_posts_usecase.dart';
 import 'package:loop/src/features/post/domain/usecases/upload_post_audio_usecase.dart';
 import 'package:loop/src/features/post/presentation/providers/create_post/create_post_state.dart';
@@ -63,8 +64,18 @@ final uploadPostAudioUseCaseProvider = Provider<UploadPostAudioUseCase>((ref) {
   return UploadPostAudioUseCase(repository);
 });
 
-final createPostProvider =
-    StateNotifierProvider<CreatePostStateNotifier, CreatePostState>((ref) {
+final getPostAudioPlaybackUseCaseProvider =
+    Provider<GetPostAudioPlaybackUseCase>((ref) {
+      final repository = ref.watch(createPostRepositoryProvider);
+
+      return GetPostAudioPlaybackUseCase(repository);
+    });
+
+final createPostProvider = StateNotifierProvider.autoDispose
+    .family<CreatePostStateNotifier, CreatePostState, Object>((
+      ref,
+      sessionKey,
+    ) {
       final repository = ref.watch(createPostRepositoryProvider);
       final analyticsService = ref.watch(analyticsServiceProvider);
       final uploadPostAudioUseCase = ref.watch(uploadPostAudioUseCaseProvider);

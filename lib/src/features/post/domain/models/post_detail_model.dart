@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:loop/src/features/post/domain/models/post_audio_model.dart';
 
 part 'post_detail_model.freezed.dart';
 part 'post_detail_model.g.dart';
@@ -11,6 +12,8 @@ abstract class PostDetailModel with _$PostDetailModel {
     required String content,
     required int authorId,
     required DateTime updatedAt,
+    // 음성이 없는 게시글은 null
+    PostAudioModel? audio,
     String? summary,
     @Default('PENDING') String summaryStatus,
     String? summaryError,

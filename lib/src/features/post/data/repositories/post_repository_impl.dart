@@ -5,6 +5,7 @@ import 'package:loop/src/core/network/error/dio_error_handler.dart';
 import 'package:loop/src/core/network/error/failures.dart';
 import 'package:loop/src/features/post/data/data_sources/local/post_local_data_source.dart';
 import 'package:loop/src/features/post/data/data_sources/remote/post_api.dart';
+import 'package:loop/src/features/post/domain/models/post_audio_playback_model.dart';
 import 'package:loop/src/features/post/domain/models/post_audio_upload_model.dart';
 import 'package:loop/src/features/post/domain/models/post_detail_model.dart';
 import 'package:loop/src/features/post/domain/models/post_list_model.dart';
@@ -341,6 +342,67 @@ class PostRepositoryImpl implements AbstractPostRepository {
     } catch (_) {
       // 파일 접근·응답 변환 등의 예외 내용을 그대로 노출하지 않는다.
       return const Left(ServerFailure('음성 파일 업로드 또는 응답 처리에 실패했습니다.', null));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PostAudioPlaybackModel>> getPostAudioPlayback(
+    int postId,
+  ) async {
+    const sessionChanged = CancelTokenFailure('로그인 상태가 변경되었습니다.', null);
+
+    if (_session != _localDataSource.session) {
+      return const Left(sessionChanged);
+    }
+
+    try {
+      final response = await _postApi.getPostAudioPlayback(postId);
+
+      if (_session != _localDataSource.session) {
+        return const Left(sessionChanged);
+      }
+
+      if (_isMissingViewer(response)) {
+        return const Left(_missingViewer);
+      }
+
+      final data = response.data;
+
+      if (data == null) {
+        return const Left(ServerFailure('음성 재생 응답이 없습니다.', null));
+      }
+
+      final playback = PostAudioPlaybackModel.fromJson(data);
+      final uri = Uri.tryParse(playback.url);
+
+      // 현재 S3 재생 주소는 HTTPS만 사용한다.
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          uri.host.isEmpty ||
+          uri.userInfo.isNotEmpty) {
+        return const Left(ServerFailure('음성 재생 주소 형식이 올바르지 않습니다.', null));
+      }
+
+      // 임시 주소는 로컬 DB나 공용 캐시에 저장하지 않는다.
+      return Right(playback);
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel) {
+        return const Left(CancelTokenFailure('재생 주소 요청이 취소되었습니다.', null));
+      }
+
+      if (error.type == DioExceptionType.connectionError ||
+          error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.sendTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
+        return const Left(NetworkFailure('음성 재생 주소를 가져오지 못했습니다.'));
+      }
+
+      // 오류 본문에 URL이 포함될 수 있으므로 원문을 전달하지 않는다.
+      return Left(
+        ServerFailure('음성 재생 주소를 가져오지 못했습니다.', error.response?.statusCode),
+      );
+    } catch (_) {
+      return const Left(ServerFailure('음성 재생 응답을 처리하지 못했습니다.', null));
     }
   }
 }

@@ -137,6 +137,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postAudioLocalOnly => '기기에만 저장됐어요. 아직 게시글에는 첨부되지 않아요.';
 
   @override
+  String get postAudioAttachOnSubmit => '게시글을 등록하면 이 녹음이 함께 첨부돼요.';
+
+  @override
+  String get postSubmit => '등록';
+
+  @override
+  String get postSubmitting => '등록 중…';
+
+  @override
+  String get postAudioRetryPending =>
+      '등록 결과를 확인하지 못했어요. 내용과 음성을 유지한 채 다시 시도해 주세요.';
+
+  @override
   String get postAudioDelete => '녹음 삭제';
 
   @override

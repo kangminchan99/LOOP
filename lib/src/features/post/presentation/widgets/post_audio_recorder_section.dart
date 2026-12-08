@@ -93,7 +93,7 @@ class _PostAudioRecorderSectionState
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.postAudioLocalOnly),
+              Text(l10n.postAudioAttachOnSubmit),
               Wrap(
                 spacing: 8,
                 children: [

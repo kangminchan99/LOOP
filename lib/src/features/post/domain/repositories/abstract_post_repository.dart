@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:loop/src/core/network/error/failures.dart';
+import 'package:loop/src/features/post/domain/models/post_audio_playback_model.dart';
 import 'package:loop/src/features/post/domain/models/post_audio_upload_model.dart';
 import 'package:loop/src/features/post/domain/models/post_detail_model.dart';
 import 'package:loop/src/features/post/domain/models/post_list_model.dart';
@@ -40,4 +41,9 @@ abstract class AbstractPostRepository {
   Future<Either<Failure, PostAudioUploadModel>> uploadPostAudio({
     required String filePath,
   });
+
+  // 현재 조회 가능한 게시글의 임시 음성 재생 주소를 가져온다.
+  Future<Either<Failure, PostAudioPlaybackModel>> getPostAudioPlayback(
+    int postId,
+  );
 }

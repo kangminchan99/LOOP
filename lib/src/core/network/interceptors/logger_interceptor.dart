@@ -35,6 +35,11 @@ class LoggerInterceptor extends Interceptor {
   final bool error;
   @override
   Future onRequest(RequestOptions options, handler) async {
+    if (_isSensitiveRequest(options)) {
+      logPrint('*** 음성 재생 URL 요청: 내용 숨김 ***');
+      return super.onRequest(options, handler);
+    }
+
     logPrint('*** Request ***');
     _printKV('uri', options.uri);
 
@@ -60,6 +65,16 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   Future onError(DioException err, handler) async {
+    if (_isSensitiveRequest(err.requestOptions)) {
+      if (error) {
+        logger.severe(
+          '음성 재생 URL 요청 실패: '
+          '${err.type.name}, HTTP ${err.response?.statusCode ?? '-'}',
+        );
+      }
+
+      return super.onError(err, handler);
+    }
     if (error) {
       _printKVError("", '*** DioError ***:');
       _printKVError("", 'uri: ${err.requestOptions.uri}');
@@ -74,9 +89,19 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   Future onResponse(Response response, handler) async {
+    if (_isSensitiveRequest(response.requestOptions)) {
+      logPrint('*** 음성 재생 URL 응답: HTTP ${response.statusCode} / 내용 숨김 ***');
+      return super.onResponse(response, handler);
+    }
+
     logPrint('*** Response ***');
     _printResponse(response);
     return super.onResponse(response, handler);
+  }
+
+  bool _isSensitiveRequest(RequestOptions options) {
+    return options.extra['sensitiveResponse'] == true ||
+        RegExp(r'/posts/[^/]+/audio/playback/?$').hasMatch(options.uri.path);
   }
 
   void _printResponse(Response response) {
