@@ -398,6 +398,24 @@ abstract class AppLocalizations {
   /// **'일시정지'**
   String get postAudioPause;
 
+  /// No description provided for @postAudioPlay.
+  ///
+  /// In ko, this message translates to:
+  /// **'음성 재생'**
+  String get postAudioPlay;
+
+  /// No description provided for @postAudioPlaybackLoading.
+  ///
+  /// In ko, this message translates to:
+  /// **'음성을 불러오는 중…'**
+  String get postAudioPlaybackLoading;
+
+  /// No description provided for @postAudioPlaybackFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'음성을 재생하지 못했어요.'**
+  String get postAudioPlaybackFailed;
+
   /// No description provided for @postAudioPreviewFailed.
   ///
   /// In ko, this message translates to:

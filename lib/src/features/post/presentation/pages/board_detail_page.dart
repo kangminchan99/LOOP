@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import 'package:loop/src/features/comments/presentation/widgets/comment_input_wi
 import 'package:loop/src/features/comments/presentation/widgets/comment_item_widget.dart';
 import 'package:loop/src/features/post/presentation/providers/post_detail/post_detail_state.dart';
 import 'package:loop/src/features/post/presentation/providers/post_providers.dart';
+import 'package:loop/src/features/post/presentation/widgets/post_audio_playback_section.dart';
 import 'package:loop/src/features/user_blocks/presentation/providers/user_blocks_providers.dart';
 
 class BoardDetailPage extends ConsumerStatefulWidget {
@@ -27,6 +29,7 @@ class BoardDetailPage extends ConsumerStatefulWidget {
 }
 
 class _BoardDetailPageState extends ConsumerState<BoardDetailPage> {
+  final _audioPlaybackScreenKey = Object();
   int get postId => widget.postId;
   bool _isBlockingAuthor = false;
 
@@ -278,6 +281,17 @@ class _BoardDetailPageState extends ConsumerState<BoardDetailPage> {
                     post.content,
                     style: const TextStyle(fontSize: 16, height: 1.6),
                   ),
+                  if (!kIsWeb &&
+                      (defaultTargetPlatform == TargetPlatform.android ||
+                          defaultTargetPlatform == TargetPlatform.iOS))
+                    if (post.audio case final audio?) ...[
+                      const SizedBox(height: 16),
+                      PostAudioPlaybackSection(
+                        postId: post.id,
+                        screenKey: _audioPlaybackScreenKey,
+                        durationMs: audio.durationMs,
+                      ),
+                    ],
 
                   const Divider(height: 40),
 

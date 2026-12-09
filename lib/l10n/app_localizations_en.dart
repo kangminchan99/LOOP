@@ -170,6 +170,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postAudioPause => 'Pause';
 
   @override
+  String get postAudioPlay => 'Play audio';
+
+  @override
+  String get postAudioPlaybackLoading => 'Loading audio…';
+
+  @override
+  String get postAudioPlaybackFailed => 'Couldn\'t play the audio.';
+
+  @override
   String get postAudioPreviewFailed => 'Couldn’t play the recording.';
 
   @override

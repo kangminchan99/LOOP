@@ -165,6 +165,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postAudioPause => '일시정지';
 
   @override
+  String get postAudioPlay => '음성 재생';
+
+  @override
+  String get postAudioPlaybackLoading => '음성을 불러오는 중…';
+
+  @override
+  String get postAudioPlaybackFailed => '음성을 재생하지 못했어요.';
+
+  @override
   String get postAudioPreviewFailed => '녹음을 재생하지 못했어요.';
 
   @override

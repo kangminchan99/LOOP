@@ -120,6 +120,9 @@ void main() {
   late _FakePlayer player;
   late _Posts posts;
 
+  AppLocalizations writeL10n(WidgetTester tester) =>
+      AppLocalizations.of(tester.element(find.byType(BoardWritePage)));
+
   setUp(() {
     recorder = _Recorder();
     player = _FakePlayer();
@@ -287,7 +290,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(recorder.stops, 1);
       expect(
-        find.textContaining('Not attached to the post yet'),
+        find.text(writeL10n(tester).postAudioAttachOnSubmit),
         findsOneWidget,
       );
 
@@ -321,7 +324,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(recorder.discards, 1);
-    expect(find.textContaining('Not attached to the post yet'), findsOneWidget);
+    expect(
+      find.text(writeL10n(tester).postAudioAttachOnSubmit),
+      findsOneWidget,
+    );
     expect(find.text('Couldn’t play the recording.'), findsOneWidget);
     expect(find.text('Record audio'), findsNothing);
   });
@@ -339,7 +345,7 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Title');
     await tester.enterText(fields.at(1), 'Body');
-    await tester.tap(find.text('등록'));
+    await tester.tap(find.text(writeL10n(tester).postSubmit).first);
     await tester.pumpAndSettle();
     expect(
       posts.submitted.single,
