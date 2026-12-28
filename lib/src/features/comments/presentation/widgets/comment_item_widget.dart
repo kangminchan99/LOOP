@@ -39,22 +39,39 @@ class CommentItemWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      comment.authorNickname,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    // 삭제 버튼을 제외한 나머지 공간 사용
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            comment.authorNickname,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            Helpers().formatDate(comment.createdAt),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      Helpers().formatDate(comment.createdAt),
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
-                    ),
-                    const Spacer(),
+
+                    // 본인 댓글인 경우에만 삭제 버튼 표시
                     if (_isMine)
                       IconButton(
-                        visualDensity: VisualDensity.compact,
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).deleteButtonTooltip,
                         icon: const Icon(Icons.delete_outline, size: 18),
                         onPressed: onDeleteTap,
                       ),

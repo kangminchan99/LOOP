@@ -17,17 +17,15 @@ class ResponsiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth;
+        // 부모 위젯이 제공하는 너비로 화면 크기를 판단
+        final size = ResponsiveBreakpoints.fromWidth(constraints.maxWidth);
 
-        if (width >= ResponsiveBreakpoints.desktop) {
-          return desktop ?? tablet ?? mobile;
-        }
-
-        if (width >= ResponsiveBreakpoints.mobile) {
-          return tablet ?? mobile;
-        }
-
-        return mobile;
+        // 화면 크기에 맞는 위젯 반환
+        return switch (size) {
+          ResponsiveSize.compact => mobile,
+          ResponsiveSize.medium => tablet ?? mobile,
+          ResponsiveSize.expanded => desktop ?? tablet ?? mobile,
+        };
       },
     );
   }

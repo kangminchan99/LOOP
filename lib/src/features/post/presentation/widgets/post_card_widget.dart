@@ -36,22 +36,21 @@ class PostCardWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              // 같은 줄에 배치되는 위젯 사이의 간격
+              spacing: 8,
+
+              // 다음 줄로 넘어갔을 때의 세로 간격
+              runSpacing: 4,
+
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   post.authorNickname,
                   style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 2,
-                  height: 2,
-                  decoration: BoxDecoration(
-                    color: theme.hintColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Text(
                   Helpers().formatDate(post.createdAt),
                   style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
