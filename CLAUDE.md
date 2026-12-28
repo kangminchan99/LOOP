@@ -5,6 +5,7 @@
 ## 문서 사용 순서
 
 - 기능 변경 전 현재 코드, `pubspec.yaml`, `pubspec.lock`, 해당 기능 문서를 함께 확인한다.
+- 공통 레이아웃·화면 추가·반응형 변경: [공통 레이아웃 설계와 회귀 테스트](docs/RESPONSIVE_LAYOUT.md). 셸 전환과 개별 화면의 폭 제한을 구분한다.
 - 성능·네트워크·동시성 작업: [앱 전체 성능 가이드](docs/APP_PERFORMANCE_GUIDE.md).
 - 게시글 캐시: [오프라인 캐시 정책](docs/POST_OFFLINE_CACHE.md).
 - 게시글 음성 첨부: [모바일 준비·녹음·재생·검증 순서](#게시글-음성-첨부).
@@ -22,6 +23,7 @@
 | --- | --- |
 | 초기화·MaterialApp·세션/잠금 조정 | `lib/main.dart`의 `LoopApp` |
 | 하단/측면 내비게이션 | `lib/loop_app_shell.dart`의 `LoopAppShell` |
+| 반응형 분기·본문 폭·화면 골격 | [공통 레이아웃](lib/src/core/layout)의 `ResponsiveLayout`, `MaxWidthContainer`, `DefaultLayout` |
 | 경로·라우터·NavigatorKey | `lib/src/core/router/router_path.dart`, `router.dart`, `navigator_key.dart` |
 | 테마·언어 | `lib/src/core/theme/theme_mode_provider.dart`, `lib/src/core/localization/locale_provider.dart` |
 | 다국어 | `lib/l10n/app_ko.arb`, `app_en.arb`, `l10n.yaml` |
@@ -233,9 +235,9 @@ context.go(AppRoute.login.path);
 - 테마는 ColorScheme/TextTheme를 사용한다. 배경·텍스트 색을 각각 고정해 다크 모드 대비를 깨지 않는다.
 - 메뉴 행은 ListTile 또는 Material/InkWell 등 포커스·버튼 의미·눌림 피드백을 제공하는 구성으로 만든다. 장식 아이콘과 접근성 레이블을 구분한다.
 - 텍스트·터치 영역을 화면 비율로 축소하지 않는다. 긴 값에는 Flexible/Expanded/Wrap, 충분한 최소 높이와 스크롤을 제공한다.
-- 큰 화면은 MaxWidthContainer, 구조 전환은 ResponsiveLayout을 사용한다. 단순 설정 목록에 복잡한 반응형 분기를 과도하게 추가하지 않는다.
-- DefaultLayout은 본문 SafeArea를 자동 제공하지 않는다. AppBar 유무와 부모 Shell의 안전 영역을 확인해 중복 여백을 피한다.
-- 검증: 360px 내외, 실제 breakpoint 전후, 200% 글자, 한국어/영어, 밝음/어두움, 키보드 포커스·스크린리더.
+- [공통 레이아웃 기준](docs/RESPONSIVE_LAYOUT.md)에 따라 기기 이름보다 가용 폭·높이를 본다. 한 열의 읽기 폭은 `MaxWidthContainer`로 제한하고, 실제 구조가 달라질 때만 분기한다. 단순 설정 목록을 화면 크기별로 복제하지 않는다.
+- `DefaultLayout`은 본문 `SafeArea`를 자동 제공하지 않는다. AppBar·부모 셸·키보드가 이미 처리한 여백을 확인한다.
+- 리사이즈는 새 화면 진입이 아니다. 탭·검색·입력·스크롤·세션을 보존하고, 같은 앱에서 경계 폭을 왕복해 뒤로 가기와 중복 요청·구독까지 검증한다.
 
 근거: [Flutter 국제화](https://docs.flutter.dev/ui/internationalization). ARB 생성 명령은 `flutter gen-l10n`이다.
 
