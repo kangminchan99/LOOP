@@ -210,145 +210,118 @@ class _BoardDetailPageState extends ConsumerState<BoardDetailPage> {
           PostDetailDeleting(:final post) => MaxWidthContainer(
             maxWidth: 720,
             padding: EdgeInsets.zero,
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (post.summaryStatus == 'COMPLETED' && post.summary != null)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      margin: const EdgeInsets.only(bottom: 20),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: colorScheme.primary.withValues(alpha: 0.16),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'AI 요약',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(post.summary!),
-                        ],
-                      ),
-                    ),
-                  Text(
-                    post.title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    Helpers().formatDate(post.updatedAt),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
-                  ),
-                  if (isLoggedIn && post.authorId != myId) ...[
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _isBlockingAuthor
-                            ? null
-                            : () => _startChatWithAuthor(
-                                context: context,
-                                ref: ref,
-                                targetUserId: post.authorId,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.all(20),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (post.summaryStatus == 'COMPLETED' &&
+                            post.summary != null)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            margin: const EdgeInsets.only(bottom: 20),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.10,
                               ),
-                        icon: const Icon(Icons.chat_bubble_outline),
-                        label: const Text('작성자와 채팅하기'),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _isBlockingAuthor
-                          ? null
-                          : () => _blockAuthor(post.authorId),
-                      icon: const Icon(Icons.block_outlined),
-                      label: Text(AppLocalizations.of(context).postBlockAuthor),
-                    ),
-                  ],
-                  const Divider(height: 32),
-                  Text(
-                    post.content,
-                    style: const TextStyle(fontSize: 16, height: 1.6),
-                  ),
-                  if (!kIsWeb &&
-                      (defaultTargetPlatform == TargetPlatform.android ||
-                          defaultTargetPlatform == TargetPlatform.iOS))
-                    if (post.audio case final audio?) ...[
-                      const SizedBox(height: 16),
-                      PostAudioPlaybackSection(
-                        postId: post.id,
-                        screenKey: _audioPlaybackScreenKey,
-                        durationMs: audio.durationMs,
-                      ),
-                    ],
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.16,
+                                ),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'AI 요약',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(post.summary!),
+                              ],
+                            ),
+                          ),
+                        Text(
+                          post.title,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          Helpers().formatDate(post.updatedAt),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (isLoggedIn && post.authorId != myId) ...[
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: _isBlockingAuthor
+                                  ? null
+                                  : () => _startChatWithAuthor(
+                                      context: context,
+                                      ref: ref,
+                                      targetUserId: post.authorId,
+                                    ),
+                              icon: const Icon(Icons.chat_bubble_outline),
+                              label: const Text('작성자와 채팅하기'),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _isBlockingAuthor
+                                ? null
+                                : () => _blockAuthor(post.authorId),
+                            icon: const Icon(Icons.block_outlined),
+                            label: Text(
+                              AppLocalizations.of(context).postBlockAuthor,
+                            ),
+                          ),
+                        ],
+                        const Divider(height: 32),
+                        Text(
+                          post.content,
+                          style: const TextStyle(fontSize: 16, height: 1.6),
+                        ),
+                        if (!kIsWeb &&
+                            (defaultTargetPlatform == TargetPlatform.android ||
+                                defaultTargetPlatform == TargetPlatform.iOS))
+                          if (post.audio case final audio?) ...[
+                            const SizedBox(height: 16),
+                            PostAudioPlaybackSection(
+                              postId: post.id,
+                              screenKey: _audioPlaybackScreenKey,
+                              durationMs: audio.durationMs,
+                            ),
+                          ],
 
-                  const Divider(height: 40),
+                        const Divider(height: 40),
 
-                  Text(
-                    '댓글 ${commentState.items.length}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                        Text(
+                          '댓글 ${commentState.items.length}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
 
-                  const SizedBox(height: 12),
+                        const SizedBox(height: 12),
 
-                  CommentInputWidget(
-                    enabled: isLoggedIn,
-                    onSubmit: (content) async {
-                      final result = await commentNotifier.create(content);
-                      if (!context.mounted) return;
-
-                      result.match((failure) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(failure.errorMessage)),
-                        );
-                      }, (_) {});
-                    },
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  if (commentState.errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        commentState.errorMessage!,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  if (commentState.isLoading && commentState.items.isEmpty)
-                    const Center(child: CircularProgressIndicator())
-                  else if (commentState.items.isEmpty &&
-                      commentState.errorMessage == null)
-                    const Center(child: Text('아직 댓글이 없습니다.'))
-                  else if (commentState.items.isNotEmpty)
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: commentState.items.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final comment = commentState.items[index];
-
-                        return CommentItemWidget(
-                          comment: comment,
-                          myId: myId,
-                          onDeleteTap: () async {
-                            final result = await commentNotifier.delete(
-                              comment.id,
+                        CommentInputWidget(
+                          enabled: isLoggedIn,
+                          onSubmit: (content) async {
+                            final result = await commentNotifier.create(
+                              content,
                             );
                             if (!context.mounted) return;
 
@@ -358,25 +331,73 @@ class _BoardDetailPageState extends ConsumerState<BoardDetailPage> {
                               );
                             }, (_) {});
                           },
-                        );
-                      },
-                    ),
+                        ),
 
-                  if (commentState.isLoadingMore)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                        const SizedBox(height: 16),
 
-                  if (commentState.hasNext &&
-                      commentState.nextCursor != null &&
-                      commentState.errorMessage == null)
-                    TextButton(
-                      onPressed: isBusy ? null : commentNotifier.loadMore,
-                      child: const Text('댓글 더보기'),
+                        if (commentState.errorMessage != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              commentState.errorMessage!,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        if (commentState.isLoading &&
+                            commentState.items.isEmpty)
+                          const Center(child: CircularProgressIndicator())
+                        else if (commentState.items.isEmpty &&
+                            commentState.errorMessage == null)
+                          const Center(child: Text('아직 댓글이 없습니다.'))
+                        else if (commentState.items.isNotEmpty)
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: commentState.items.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final comment = commentState.items[index];
+
+                              return CommentItemWidget(
+                                comment: comment,
+                                myId: myId,
+                                onDeleteTap: () async {
+                                  final result = await commentNotifier.delete(
+                                    comment.id,
+                                  );
+                                  if (!context.mounted) return;
+
+                                  result.match((failure) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(failure.errorMessage),
+                                      ),
+                                    );
+                                  }, (_) {});
+                                },
+                              );
+                            },
+                          ),
+
+                        if (commentState.isLoadingMore)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(child: CircularProgressIndicator()),
+                          ),
+
+                        if (commentState.hasNext &&
+                            commentState.nextCursor != null &&
+                            commentState.errorMessage == null)
+                          TextButton(
+                            onPressed: isBusy ? null : commentNotifier.loadMore,
+                            child: const Text('댓글 더보기'),
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
           ),
           _ => const SizedBox.shrink(),
